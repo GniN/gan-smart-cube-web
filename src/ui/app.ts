@@ -68,7 +68,7 @@ export class App {
     this.tracker.onMove = (move, stateAfter) => {
       this.view.addMove(move.move);
       if (this.pageId === "timer") this.session.handleMove(move, stateAfter);
-      else if (this.pageId === "tutorial") this.tutorialPage.trainer?.handleMove(move, stateAfter);
+      else if (this.pageId === "tutorial") this.tutorialPage.handleMove(move, stateAfter);
       else if (this.pageId === "solver") this.solverPage.handleMove(move, stateAfter);
     };
     this.tracker.onResync = () => {

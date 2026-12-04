@@ -273,7 +273,11 @@ describe("tutorial cases", () => {
           expect(p).toBe(0);
           break;
         case "f2l":
-        case "f2lx":
+        case "f2lSide":
+        case "f2lUp":
+        case "f2lEdgeIn":
+        case "f2lCornerIn":
+        case "f2lBothIn":
           expect(p).toBe(4);
           break;
         case "eoll":

@@ -50,6 +50,9 @@ for (const face of FACES)
   for (let r = 0; r < 3; r++)
     for (let c = 0; c < 3; c++) STICKERS.push({ pos: stickerPos(face, r, c), normal: NORMAL[face] });
 
+/** The cubie a facelet belongs to. */
+export const stickerPosition = (index: number): Vec => STICKERS[index].pos;
+
 const key = (pos: Vec, normal: Vec) => `${pos.join(",")}|${normal.join(",")}`;
 const INDEX = new Map<string, number>();
 STICKERS.forEach((s, i) => INDEX.set(key(s.pos, s.normal), i));

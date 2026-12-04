@@ -70,7 +70,7 @@ export const zh = {
   solution: "解法",
   inspectionUsed: "觀察時間",
 
-  tutorialIntro: "選一個情況。App 會先帶你把方塊轉成這個情況,再示範解法,讓你跟著做。",
+  tutorialIntro: "選一個情況。App 會先帶你把方塊轉成這個情況,再示範解法,讓你跟著做。連上方塊後,目前用得上的情況會標示出來。",
   back: "← 返回",
   algorithm: "公式",
   demo: "示範",
@@ -87,6 +87,11 @@ export const zh = {
   nextCase: "下一個情況",
   attempts: "已練習 {n} 次",
   cases: "{n} 個情況",
+  usableNow: "你的方塊現在可以用",
+  usableHint: "依照方塊目前的狀態找到的情況。點進去會直接帶你在這顆方塊上做,不會重新打亂。",
+  usableBadge: "可用",
+  usableFirst: "先轉 {moves}",
+  liveReady: "你的方塊現在就是這個情況,直接跟著做。",
 
   planIntro: "依照方塊現在的狀態,算出最短的 CFOP 接續解法:最少步數的十字、每次挑最快能完成的一組 F2L,再接 OLL 和 PLL。照著轉或用自己的方式轉都可以,提示會跟著更新。",
   planSolved: "方塊已經還原。隨手轉亂之後,這裡會顯示解法。",
@@ -196,7 +201,7 @@ export const en: Strings = {
   solution: "Solution",
   inspectionUsed: "Inspection",
 
-  tutorialIntro: "Pick a case. The app guides you into it on your cube, shows the solution, then follows you as you do it.",
+  tutorialIntro: "Pick a case. The app guides you into it on your cube, shows the solution, then follows you as you do it. With a cube connected, the cases that fit it right now are marked.",
   back: "← Back",
   algorithm: "Algorithm",
   demo: "Demo",
@@ -213,6 +218,11 @@ export const en: Strings = {
   nextCase: "Next case",
   attempts: "Practised {n} times",
   cases: "{n} cases",
+  usableNow: "Usable on your cube right now",
+  usableHint: "Cases found from the cube's current state. Opening one follows you on this cube as it is, without setting it up again.",
+  usableBadge: "Usable",
+  usableFirst: "First {moves}",
+  liveReady: "Your cube is in this case right now. Just follow along.",
 
   planIntro: "The shortest CFOP continuation from the cube's current state: a fewest-moves cross, then whichever F2L pair is quickest each time, then OLL and PLL. Follow it or go your own way: the hints keep up.",
   planSolved: "The cube is solved. Mix it up by hand and a solution appears here.",

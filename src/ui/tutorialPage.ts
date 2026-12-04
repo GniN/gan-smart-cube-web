@@ -4,10 +4,13 @@ import { createDemoPlayer } from "../cube/view";
 import { pick, t } from "../i18n";
 import type { AlgFollower } from "../session/follow";
 import { CASES, casesOf, GROUPS, type TutorialCase } from "../tutorial/cases";
+import { usableCases, type Usable } from "../tutorial/match";
+import type { CubeMove } from "../cube/source";
 import { CaseTrainer, type TrainerDeps } from "../tutorial/trainer";
 import { viewedState } from "../cube/alg";
 import { llCase } from "../tutorial/algs";
 import { algPicker } from "./algPicker";
+import { casePreview } from "./casePreview";
 import { fill, h, moveRow } from "./dom";
 import { turnArrow } from "./turnArrow";
 import type { Page } from "./timerPage";
@@ -17,6 +20,10 @@ export class TutorialPage implements Page {
   trainer: CaseTrainer | null = null;
   private dynamic: HTMLElement | null = null;
   private demo: TwistyPlayer | null = null;
+  /** The case list's cards, by case id, and the section listing what fits the cube right now. */
+  private cards = new Map<string, HTMLElement>();
+  private usableBox: HTMLElement | null = null;
+  private usableKey = "";
 
   constructor(
     private deps: Omit<TrainerDeps, "onChange">,
@@ -42,9 +49,10 @@ export class TutorialPage implements Page {
     this.build();
   }
 
-  private open(tcase: TutorialCase | null) {
+  /** @param livePrefix set when the cube is in this case already: follow it there instead of drilling. */
+  private open(tcase: TutorialCase | null, livePrefix: string | null = null) {
     this.trainer?.stop();
-    this.trainer = tcase ? new CaseTrainer(tcase, { ...this.deps, onChange: () => this.update() }) : null;
+    this.trainer = tcase ? new CaseTrainer(tcase, { ...this.deps, onChange: () => this.update() }, livePrefix) : null;
     this.build();
     this.onCaseChange();
     if (this.trainer && this.isConnected()) void this.trainer.start();
@@ -56,12 +64,75 @@ export class TutorialPage implements Page {
     this.build();
   }
 
+  handleMove(move: CubeMove, stateAfter: string) {
+    if (this.trainer) this.trainer.handleMove(move, stateAfter);
+    else this.markUsable();
+  }
+
+  private card(c: TutorialCase, usable?: Usable): HTMLElement {
+    const el = h(
+      "button",
+      { class: "case", "data-case": c.id },
+      casePreview(c),
+      h(
+        "div",
+        { class: "case-text" },
+        h("div", {}, pick(c.name)),
+        h("div", { class: "muted small mono" }, c.alg),
+        h("div", { class: "usable-note small" }),
+      ),
+    );
+    el.classList.toggle("usable", !!usable);
+    el.querySelector(".usable-note")!.textContent = usable
+      ? `✓ ${t("usableBadge")}${usable.prefix ? ` · ${t("usableFirst", { moves: usable.prefix })}` : ""}`
+      : "";
+    el.onclick = () => this.open(c, usable ? usable.prefix : null);
+    return el;
+  }
+
+  /** Mark the cases that fit the connected cube as it is, and list them at the top. */
+  private markUsable() {
+    if (this.trainer || !this.usableBox) return;
+    const usable: Usable[] = this.isConnected() ? usableCases(this.deps.getState()) : [];
+    const key = usable.map((u) => `${u.caseId}:${u.prefix}`).join("|");
+    if (key === this.usableKey) return;
+    this.usableKey = key;
+    const byId = new Map(usable.map((u) => [u.caseId, u]));
+    // Cards are replaced rather than patched: a card carries its own click target.
+    for (const c of CASES) {
+      const old = this.cards.get(c.id);
+      if (!old || (!old.classList.contains("usable") && !byId.has(c.id))) continue;
+      const next = this.card(c, byId.get(c.id));
+      old.replaceWith(next);
+      this.cards.set(c.id, next);
+    }
+    // The top list shows each fitting case once: the full F2L set already covers the basic examples.
+    const top = CASES.filter((c) => byId.has(c.id) && c.group !== "f2l");
+    const shown = top.length ? top : CASES.filter((c) => byId.has(c.id));
+    this.usableBox.hidden = shown.length === 0;
+    fill(
+      this.usableBox,
+      h("h2", {}, t("usableNow")),
+      h("p", { class: "muted" }, t("usableHint")),
+      h(
+        "div",
+        { class: "case-list" },
+        shown.map((c) => this.card(c, byId.get(c.id))),
+      ),
+    );
+  }
+
   private build() {
     this.dynamic = null;
     this.demo = null;
+    this.cards.clear();
+    this.usableBox = null;
+    this.usableKey = "?";
     if (!this.trainer) {
+      this.usableBox = h("section", { class: "group usable-now", id: "usable-now" });
       this.root.replaceChildren(
         h("p", { class: "muted" }, t("tutorialIntro")),
+        this.usableBox,
         ...GROUPS.map((g) =>
           h(
             "section",
@@ -71,18 +142,16 @@ export class TutorialPage implements Page {
             h(
               "div",
               { class: "case-list" },
-              casesOf(g.id).map((c) =>
-                h(
-                  "button",
-                  { class: "case", "data-case": c.id, onclick: () => this.open(c) },
-                  h("div", {}, pick(c.name)),
-                  h("div", { class: "muted small mono" }, c.alg),
-                ),
-              ),
+              casesOf(g.id).map((c) => {
+                const el = this.card(c);
+                this.cards.set(c.id, el);
+                return el;
+              }),
             ),
           ),
         ),
       );
+      this.markUsable();
       return;
     }
     const c = this.trainer.tcase;
@@ -124,6 +193,7 @@ export class TutorialPage implements Page {
 
   update() {
     const tr = this.trainer;
+    if (!tr) this.markUsable();
     if (!tr || !this.dynamic) return;
     const out: HTMLElement[] = [];
     if (!this.isConnected()) {
@@ -135,7 +205,8 @@ export class TutorialPage implements Page {
 
     // Stage 1: get into the case
     out.push(h("h3", { class: tr.phase === "setup" ? "active" : "" }, t("stage1")));
-    if (tr.phase === "loading") out.push(h("p", { class: "muted" }, t("setupLoading")));
+    if (tr.live) out.push(h("p", { class: "ok", id: "setup-done" }, "✓ " + t("liveReady")));
+    else if (tr.phase === "loading") out.push(h("p", { class: "muted" }, t("setupLoading")));
     else if (tr.phase === "error") out.push(h("p", { class: "notice warn" }, t("setupError")));
     else if (tr.phase === "setup") out.push(...this.followerRows(tr.setup!, true));
     else out.push(h("p", { class: "ok", id: "setup-done" }, "✓ " + t("setupDone")));

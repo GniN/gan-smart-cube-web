@@ -31,6 +31,13 @@ npm run dev
 
 桌面版的紀錄與設定存在 App 自己的資料夾,和瀏覽器版不共用(目前只能匯出,沒有匯入功能)。
 
+## CFOP 教學
+
+「CFOP 教學」頁列出十字範例、完整的 41 個 F2L 情況(另有 6 個入門情況)、2-look OLL / PLL 和完整 PLL,每個情況都有預覽圖。
+
+- 沒有方塊在解的時候:點一個情況,App 會帶你把方塊轉成那個情況再練習。
+- 連上方塊、白色十字完成之後:目前用得上的情況會以綠框標示,並集中列在最上面的「你的方塊現在可以用」,同時告訴你要先怎麼轉(例如 `y' U`)。點進去會直接在這顆方塊上跟著做,不會重新打亂。
+
 ## 解法提示與公式設定
 
 「解法提示」頁會依方塊目前的狀態算出最短的 CFOP 接續解法(最少步數的十字、每次最快的一組 F2L、再接 OLL / PLL)。
@@ -49,4 +56,4 @@ npm run dev
 - `npm run build`:型別檢查並建置到 `dist/`。
 - Electron 的部分在 `electron/`(主程序與 preload);頁面透過 `src/cube/desktop.ts` 判斷自己是否在桌面版裡。
 - push 到 `main` 時,`.github/workflows/pages.yml` 會跑測試、建置並發佈到 GitHub Pages。
-- 教學公式在 `src/tutorial/cases.ts`,新增 case 只需加資料。
+- 教學情況在 `src/tutorial/cases.ts`;41 個 F2L 情況的公式在 `src/tutorial/f2l.ts`,名稱、說明和預覽圖都由公式自動產生。

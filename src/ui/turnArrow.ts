@@ -4,7 +4,7 @@ import { parseAlg } from "../cube/alg";
 
 type P3 = [number, number, number];
 
-const COLORS: Record<string, string> = {
+export const COLORS: Record<string, string> = {
   U: "#f4f4f4",
   R: "#e0392f",
   F: "#2fb14a",

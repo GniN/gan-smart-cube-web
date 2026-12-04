@@ -3,8 +3,9 @@
 
 import { parseAlg } from "../cube/alg";
 import { algFor, holdFor, LL_CASES, type LLCase } from "./algs";
+import { F2L_SET } from "./f2l";
 
-export type CaseGroup = "cross" | "f2l" | "f2lx" | "eoll" | "ocll" | "cpll" | "epll" | "pll";
+export type CaseGroup = "cross" | "f2l" | "f2lSide" | "f2lUp" | "f2lEdgeIn" | "f2lCornerIn" | "f2lBothIn" | "eoll" | "ocll" | "cpll" | "epll" | "pll";
 
 /** Which pieces to highlight in the 3D view. */
 export type Highlight = "cross" | "f2l" | "eoll" | "oll" | "pll" | "full";
@@ -32,16 +33,48 @@ export const GROUPS: { id: CaseGroup; name: { zh: string; en: string }; intro: {
     id: "f2l",
     name: { zh: "F2L 前兩層", en: "F2L" },
     intro: {
-      zh: "把角塊和邊塊配成一組,再一起放進槽位。先學這幾個基本情況,其餘的都是先轉成這些情況。",
-      en: "Pair a corner with its edge, then insert them together. Learn these basic cases first: everything else reduces to them.",
+      zh: "把角塊和邊塊配成一組,再一起放進槽位。先學這幾個基本情況(包含左手的鏡像),其餘的都是先轉成這些情況。",
+      en: "Pair a corner with its edge, then insert them together. Learn these basic cases first, mirrors for the left hand included: everything else reduces to them.",
     },
   },
   {
-    id: "f2lx",
-    name: { zh: "F2L 進階情況", en: "F2L: harder cases" },
+    id: "f2lSide",
+    name: { zh: "F2L 全部情況 ①:都在頂層,白色朝側面", en: "All F2L 1: both on top, white on a side" },
     intro: {
-      zh: "角塊或邊塊卡在槽位裡、或兩塊在頂層接錯的情況。說明裡的位置都以右前方的槽位為準。",
-      en: "Cases where a piece is stuck in the slot, or the two are joined the wrong way on top. Positions in the notes are given for the front-right slot.",
+      zh: "接下來五組是完整的 41 個 F2L 情況,全部以右前方的槽位為準。這一組最常見:角塊和邊塊都在頂層,角塊的白色朝前或朝右。",
+      en: "The next five groups are the complete 41 F2L cases, all for the front-right slot. This one is the most common: corner and edge both on top, with white facing front or right.",
+    },
+  },
+  {
+    id: "f2lUp",
+    name: { zh: "F2L 全部情況 ②:都在頂層,白色朝上", en: "All F2L 2: both on top, white up" },
+    intro: {
+      zh: "角塊白色朝上時,要先讓它「躺下來」才能和邊塊配對,所以公式比較長。",
+      en: "With white on top, the corner has to be tipped over before it can pair with the edge, so these algs are longer.",
+    },
+  },
+  {
+    id: "f2lEdgeIn",
+    name: { zh: "F2L 全部情況 ③:邊塊在槽位裡", en: "All F2L 3: edge in the slot" },
+    intro: {
+      zh: "邊塊已經在槽位裡(方向正確或翻面),角塊還在頂層。",
+      en: "The edge is already in the slot, solved or flipped, while the corner is still on top.",
+    },
+  },
+  {
+    id: "f2lCornerIn",
+    name: { zh: "F2L 全部情況 ④:角塊在槽位裡", en: "All F2L 4: corner in the slot" },
+    intro: {
+      zh: "角塊已經在槽位裡(方向正確或轉錯),邊塊還在頂層。",
+      en: "The corner is already in the slot, solved or twisted, while the edge is still on top.",
+    },
+  },
+  {
+    id: "f2lBothIn",
+    name: { zh: "F2L 全部情況 ⑤:兩塊都在槽位裡", en: "All F2L 5: both in the slot" },
+    intro: {
+      zh: "兩塊都在槽位裡,但至少有一塊方向不對。要整組拿出來重做。",
+      en: "Both pieces are in the slot but at least one is the wrong way round. The pair has to come out and go back in.",
     },
   },
   {
@@ -192,139 +225,7 @@ export const CASES: TutorialCase[] = [
       en: "Corner and edge are apart on top. Four moves pair them, four more insert the pair.",
     },
   },
-  // --- F2L, harder cases (front-right slot) ---
-  {
-    id: "f2lx-1",
-    group: "f2lx",
-    name: { zh: "頂層分開:白色朝前", en: "Apart on top: white facing front" },
-    alg: "U' R U2 R' U2 R U' R'",
-    highlight: "f2l",
-    note: {
-      zh: "角塊在槽位正上方、白色朝前,邊塊在頂層左邊。前四步把兩塊配成一組,後四步放進槽位。",
-      en: "The corner is above the slot with white facing front, the edge on the left of the top layer. Four moves pair them, four more insert.",
-    },
-  },
-  {
-    id: "f2lx-2",
-    group: "f2lx",
-    name: { zh: "頂層分開:白色朝上", en: "Apart on top: white facing up" },
-    alg: "U R U2 R' U R U' R'",
-    highlight: "f2l",
-    note: {
-      zh: "角塊在槽位正上方、白色朝上,邊塊在頂層後面。白色朝上時都要先讓角塊「躺下來」再配對。",
-      en: "The corner is above the slot with white on top, the edge at the back. With white on top, the corner always has to be tipped over before it can pair.",
-    },
-  },
-  {
-    id: "f2lx-3",
-    group: "f2lx",
-    name: { zh: "頂層相鄰但接錯", en: "Joined the wrong way on top" },
-    alg: "R U' R' U2 F' U' F",
-    highlight: "f2l",
-    note: {
-      zh: "角塊白色朝右,邊塊緊貼在它右邊、但接的方向不對,不是配好的一組。R U' R' 把它們拆開,再從前面插入。",
-      en: "White faces right and the edge sits right next to the corner, but joined the wrong way round, so it is not a pair. R U' R' splits them, then the pair goes in from the front.",
-    },
-  },
-  {
-    id: "f2lx-4",
-    group: "f2lx",
-    name: { zh: "頂層分開:從前面插入", en: "Apart on top: insert from the front" },
-    alg: "U' R U' R' U F' U' F",
-    highlight: "f2l",
-    note: {
-      zh: "角塊白色朝前,邊塊在頂層後面。這組要用 F' U' F 從前面放進去。",
-      en: "White faces front and the edge is at the back. This pair goes in from the front with F' U' F.",
-    },
-  },
-  {
-    id: "f2lx-5",
-    group: "f2lx",
-    name: { zh: "角塊已歸位,邊塊在頂層(前)", en: "Corner solved, edge on top (front)" },
-    alg: "U R U' R' U' F' U F",
-    highlight: "f2l",
-    note: {
-      zh: "角塊已經在槽位裡而且方向正確,邊塊在頂層前面、前面的顏色和中心相同。",
-      en: "The corner is already solved in the slot. The edge is at the front of the top layer, matching the front center.",
-    },
-  },
-  {
-    id: "f2lx-6",
-    group: "f2lx",
-    name: { zh: "角塊已歸位,邊塊在頂層(右)", en: "Corner solved, edge on top (right)" },
-    alg: "U' F' U F U R U' R'",
-    highlight: "f2l",
-    note: {
-      zh: "上一個情況的另一種:邊塊在頂層右邊、側面顏色和右邊中心相同。",
-      en: "The other form of the previous case: the edge is on the right of the top layer, matching the right center.",
-    },
-  },
-  {
-    id: "f2lx-7",
-    group: "f2lx",
-    name: { zh: "角塊在槽位裡轉錯(白色朝前)", en: "Corner twisted in the slot (white front)" },
-    alg: "R U' R' U R U' R'",
-    highlight: "f2l",
-    note: {
-      zh: "角塊在槽位裡但白色朝前,邊塊在頂層右邊。把角塊帶出來和邊塊配對,再放回去。",
-      en: "The corner is in the slot with white facing front, the edge on the right of the top layer. Take the corner out to meet the edge, then put both back.",
-    },
-  },
-  {
-    id: "f2lx-8",
-    group: "f2lx",
-    name: { zh: "角塊在槽位裡轉錯(白色朝右)", en: "Corner twisted in the slot (white right)" },
-    alg: "F' U F U' F' U F",
-    highlight: "f2l",
-    note: {
-      zh: "角塊在槽位裡但白色朝右,邊塊在頂層前面。上一個情況的鏡像,用 F 面做。",
-      en: "The corner is in the slot with white facing right, the edge at the front of the top layer. The mirror of the previous case, done on the F face.",
-    },
-  },
-  {
-    id: "f2lx-9",
-    group: "f2lx",
-    name: { zh: "邊塊已歸位,角塊在頂層(白色朝上)", en: "Edge solved, corner on top (white up)" },
-    alg: "R U R' U' R U R' U' R U R'",
-    highlight: "f2l",
-    note: {
-      zh: "邊塊已經在槽位裡而且方向正確,角塊在正上方、白色朝上。R U R' U' 連做三次(最後一次省略 U')。",
-      en: "The edge is already solved in the slot and the corner sits above it with white on top. Do R U R' U' three times, leaving off the last U'.",
-    },
-  },
-  {
-    id: "f2lx-10",
-    group: "f2lx",
-    name: { zh: "邊塊在槽位裡翻面,角塊在頂層", en: "Edge flipped in the slot, corner on top" },
-    alg: "U F' U' F U' R U R'",
-    highlight: "f2l",
-    note: {
-      zh: "邊塊在槽位裡但翻面了,角塊在正上方、白色朝右。先從前面把邊塊帶出來配對,再用三步插入。",
-      en: "The edge is in the slot but flipped, the corner above it with white facing right. Bring the edge out through the front to pair up, then use the three-move insert.",
-    },
-  },
-  {
-    id: "f2lx-11",
-    group: "f2lx",
-    name: { zh: "兩塊都在槽位裡:角塊轉錯", en: "Both in the slot: corner twisted" },
-    alg: "R U' R' U R U2 R' U R U' R'",
-    highlight: "f2l",
-    note: {
-      zh: "邊塊是對的,角塊在槽位裡白色朝右。先整組拿出來,重新配對後再放回去。",
-      en: "The edge is right but the corner is in the slot with white facing right. Take the pair out, re-pair, and put it back.",
-    },
-  },
-  {
-    id: "f2lx-12",
-    group: "f2lx",
-    name: { zh: "兩塊都在槽位裡:邊塊翻面", en: "Both in the slot: edge flipped" },
-    alg: "R U2 R' U R U2 R' U F' U' F",
-    highlight: "f2l",
-    note: {
-      zh: "角塊是對的,邊塊在槽位裡翻面了。看起來幾乎完成,其實要整組拿出來重做。",
-      en: "The corner is right but the edge is flipped in the slot. It looks almost done, yet the whole pair has to come out and go back in.",
-    },
-  },
+  ...F2L_SET,
   ...LL_CASES.map(llTutorialCase),
 ];
 

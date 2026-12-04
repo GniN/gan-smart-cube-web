@@ -39,11 +39,22 @@ export class CaseTrainer {
   result: DrillResult | null = null;
   attempts = 0;
 
+  /** The case is being solved where it came up on the cube, rather than set up as a drill. */
+  live = false;
+
   private target: string;
   private moves: CubeMove[] = [];
   private token = 0;
 
-  constructor(readonly tcase: TutorialCase, private deps: TrainerDeps) {
+  /**
+   * @param livePrefix when the cube is already in this case: the turns that bring it to the angle the alg
+   *   is written for. The first start() then skips the setup and follows prefix + alg.
+   */
+  constructor(
+    readonly tcase: TutorialCase,
+    private deps: TrainerDeps,
+    private livePrefix: string | null = null,
+  ) {
     this.target = caseState(tcase);
     this.solution = new AlgFollower(tcase.alg, WHITE_DOWN);
   }
@@ -55,6 +66,15 @@ export class CaseTrainer {
     this.result = null;
     this.moves = [];
     this.solution = new AlgFollower(this.tcase.alg, WHITE_DOWN);
+    this.live = this.livePrefix !== null;
+    if (this.livePrefix !== null) {
+      this.solution = new AlgFollower(`${this.livePrefix} ${this.tcase.alg}`, WHITE_DOWN);
+      this.livePrefix = null;
+      this.setup = null;
+      this.phase = "ready";
+      this.deps.onChange();
+      return;
+    }
     this.deps.onChange();
     try {
       for (;;) {
