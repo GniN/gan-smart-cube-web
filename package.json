@@ -1,0 +1,44 @@
+{
+  "name": "gan-cube-trainer",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Practice CFOP with a GAN smart cube",
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "electron": "npm run build && electron .",
+    "electron:dev": "electron . --dev",
+    "electron:pack": "npm run build && electron-builder"
+  },
+  "build": {
+    "appId": "local.gan-cube-trainer",
+    "productName": "GAN Cube Trainer",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "!node_modules/**"
+    ],
+    "win": {
+      "target": "portable"
+    }
+  },
+  "dependencies": {
+    "cubing": "^0.66.1",
+    "gan-web-bluetooth": "^3.0.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
